@@ -1,15 +1,17 @@
-# Maven
-# Build your Java project and run tests with Apache Maven.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/java
-
 trigger:
 - main
 
 pool:
-  name: Default   # Use your self-hosted agent pool
+  name: Default
 
 steps:
+# Ensure Java 17 is used
+- task: JavaToolInstaller@0
+  inputs:
+    versionSpec: '17'
+    jdkArchitecture: 'x64'
+    jdkSourceOption: 'PreInstalled'
+
 # Build and Package
 - script: mvn clean package -DargLine="-Xmx3072m"
   displayName: 'Build and Package with Maven'
@@ -23,7 +25,7 @@ steps:
   inputs:
     testResultsFiles: '**/surefire-reports/TEST-*.xml'
     testRunTitle: 'Maven Unit Tests'
-  condition: succeededOrFailed()   # always publish results
+  condition: succeededOrFailed()
 
 # Publish Build Artifacts
 - task: PublishBuildArtifacts@1
